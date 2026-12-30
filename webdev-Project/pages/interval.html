@@ -1,0 +1,871 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Interval Timer | Timer Suite</title>
+
+    <!-- CSS Connections -->
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+
+    <style>
+        .interval-section {
+            max-width: 700px;
+            margin: 60px auto;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .interval-display {
+            font-size: 65px;
+            font-weight: bold;
+            color: #2563eb;
+            margin: 30px 0;
+        }
+
+        .interval-inputs {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin: 25px 0;
+        }
+
+        .interval-inputs input {
+            width: 110px;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 17px;
+            text-align: center;
+        }
+
+        .interval-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 25px 0;
+        }
+
+        .interval-buttons button,
+        .feature-button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .interval-buttons button:hover,
+        .feature-button:hover {
+            background: #1d4ed8;
+        }
+
+        .interval-status {
+            font-size: 22px;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .interval-info {
+            display: flex;
+            justify-content: center;
+            gap: 35px;
+            flex-wrap: wrap;
+            margin: 25px 0;
+        }
+
+        .interval-info p {
+            font-size: 17px;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 12px;
+            background: #e5e7eb;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 25px 0;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: #2563eb;
+            transition: width 0.2s;
+        }
+
+        .session-label {
+            margin: 20px 0;
+        }
+
+        .session-label input {
+            padding: 12px;
+            width: 220px;
+            max-width: 90%;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+
+        .feature-panel {
+            max-width: 700px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .feature-panel li {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        body.projector-mode .header,
+        body.projector-mode footer,
+        body.projector-mode .feature-panel {
+            display: none;
+        }
+
+        body.projector-mode .interval-section {
+            max-width: 100%;
+            min-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        body.projector-mode .interval-display {
+            font-size: clamp(80px, 15vw, 180px);
+        }
+
+        @media(max-width: 600px) {
+            .interval-display {
+                font-size: 42px;
+            }
+        }
+    </style>
+</head>
+
+<body data-page="interval">
+
+    <!-- Header -->
+    <header class="header">
+
+        <a href="../index.html" class="logo">
+            ⏱ Timer Suite
+        </a>
+
+        <nav class="navigation">
+            <a href="../index.html" class="nav-link">Home</a>
+            <a href="stopwatch.html" class="nav-link">Stopwatch</a>
+            <a href="countdown.html" class="nav-link">Countdown</a>
+            <a href="interval.html" class="nav-link active">Interval</a>
+        </nav>
+
+    </header>
+
+    <!-- Main Section -->
+    <main class="container">
+
+        <section class="interval-section">
+
+            <h1>Interval Timer</h1>
+
+            <p>Manage your work and rest sessions effectively.</p>
+
+            <!-- Session Label -->
+            <div class="session-label">
+
+                <label for="sessionLabel">Session Label</label>
+                <br><br>
+
+                <input type="text" id="sessionLabel"
+                    maxlength="60"
+                    placeholder="Enter session name">
+
+            </div>
+
+            <!-- Settings -->
+            <div class="interval-inputs">
+
+                <div>
+                    <label for="workTime">Work (minutes)</label>
+                    <br>
+                    <input type="number" id="workTime"
+                        value="25" min="1" max="180">
+                </div>
+
+                <div>
+                    <label for="restTime">Rest (minutes)</label>
+                    <br>
+                    <input type="number" id="restTime"
+                        value="5" min="1" max="60">
+                </div>
+
+                <div>
+                    <label for="rounds">Rounds</label>
+                    <br>
+                    <input type="number" id="rounds"
+                        value="4" min="1" max="20">
+                </div>
+
+            </div>
+
+            <!-- Status -->
+            <div class="interval-status" id="status">
+                Ready to Start
+            </div>
+
+            <!-- Timer -->
+            <div class="interval-display" id="display">
+                25:00
+            </div>
+
+            <!-- Progress -->
+            <div class="progress-track">
+
+                <div class="progress-bar" id="progressBar"></div>
+
+            </div>
+
+            <!-- Information -->
+            <div class="interval-info">
+
+                <p>
+                    Current Round:
+                    <strong id="currentRound">0</strong>
+                </p>
+
+                <p>
+                    Total Rounds:
+                    <strong id="totalRounds">4</strong>
+                </p>
+
+            </div>
+
+            <!-- Buttons -->
+            <div class="interval-buttons">
+
+                <button type="button" id="startBtn">Start</button>
+
+                <button type="button" id="pauseBtn">Pause</button>
+
+                <button type="button" id="resetBtn">Reset</button>
+
+                <button type="button" id="projectorBtn">
+                    Projector Mode
+                </button>
+
+            </div>
+
+            <p id="message" aria-live="polite"></p>
+
+        </section>
+
+    </main>
+
+    <!-- Session History -->
+    <section class="feature-panel">
+
+        <h2>Interval Session History</h2>
+
+        <button type="button" id="clearHistoryBtn"
+            class="feature-button">
+            Clear History
+        </button>
+
+        <ol id="sessionHistory">
+            <li>No completed sessions yet.</li>
+        </ol>
+
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p style="text-align:center;">
+            © 2026 Stopwatch and Countdown Suite
+        </p>
+    </footer>
+
+    <!-- Storage JavaScript -->
+    <script src="../js/storage.js"></script>
+
+    <!-- Interval JavaScript -->
+    <script>
+
+        // HTML Elements
+
+        const workInput = document.getElementById("workTime");
+        const restInput = document.getElementById("restTime");
+        const roundsInput = document.getElementById("rounds");
+
+        const display = document.getElementById("display");
+        const status = document.getElementById("status");
+        const progressBar = document.getElementById("progressBar");
+
+        const currentRoundDisplay =
+            document.getElementById("currentRound");
+
+        const totalRoundsDisplay =
+            document.getElementById("totalRounds");
+
+        const startBtn = document.getElementById("startBtn");
+        const pauseBtn = document.getElementById("pauseBtn");
+        const resetBtn = document.getElementById("resetBtn");
+        const projectorBtn = document.getElementById("projectorBtn");
+
+        const message = document.getElementById("message");
+
+        const sessionLabel = document.getElementById("sessionLabel");
+        const sessionHistory = document.getElementById("sessionHistory");
+        const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+
+
+        // Timer Variables
+
+        let currentRound = 0;
+        let totalRounds = 4;
+
+        let workSeconds = 1500;
+        let restSeconds = 300;
+
+        let remainingTime = 1500;
+        let phase = "work";
+
+        let running = false;
+        let timer = null;
+        let endTime = 0;
+        let phaseDuration = 1500;
+
+        let completed = false;
+
+
+        // Save Interval Settings
+
+        function saveIntervalSettings() {
+
+            TimerStorage.save("intervalSettings", {
+                work: workInput.value,
+                rest: restInput.value,
+                rounds: roundsInput.value
+            });
+
+        }
+
+
+        // Restore Interval Settings
+
+        const savedIntervalSettings =
+            TimerStorage.load("intervalSettings");
+
+        if (savedIntervalSettings) {
+
+            workInput.value = savedIntervalSettings.work ?? 25;
+            restInput.value = savedIntervalSettings.rest ?? 5;
+            roundsInput.value = savedIntervalSettings.rounds ?? 4;
+
+        }
+
+
+        // Safe History Functions
+
+        function loadHistory() {
+
+            try {
+
+                return JSON.parse(
+                    localStorage.getItem("stopwatchHistory")
+                ) || [];
+
+            } catch (error) {
+
+                return [];
+
+            }
+
+        }
+
+        function saveHistory(history) {
+
+            localStorage.setItem(
+                "stopwatchHistory",
+                JSON.stringify(history)
+            );
+
+        }
+
+
+        // Format Time
+
+        function formatTime(seconds) {
+
+            seconds = Math.max(0, Math.floor(seconds));
+
+            const minutes = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+
+            return (
+                String(minutes).padStart(2, "0") + ":" +
+                String(secs).padStart(2, "0")
+            );
+
+        }
+
+
+        // Update Display
+
+        function updateDisplay() {
+
+            display.textContent = formatTime(remainingTime);
+
+            currentRoundDisplay.textContent = currentRound;
+            totalRoundsDisplay.textContent = totalRounds;
+
+            let percentage =
+                phaseDuration > 0
+                    ? ((phaseDuration - remainingTime) / phaseDuration) * 100
+                    : 0;
+
+            progressBar.style.width = percentage + "%";
+
+        }
+
+
+        // Load and Validate Settings
+
+        function loadSettings() {
+
+            const work = Number(workInput.value);
+            const rest = Number(restInput.value);
+            const rounds = Number(roundsInput.value);
+
+            if (
+                workInput.value.trim() === "" ||
+                restInput.value.trim() === "" ||
+                roundsInput.value.trim() === "" ||
+                !Number.isInteger(work) ||
+                !Number.isInteger(rest) ||
+                !Number.isInteger(rounds) ||
+                work < 1 || work > 180 ||
+                rest < 1 || rest > 60 ||
+                rounds < 1 || rounds > 20
+            ) {
+
+                message.textContent =
+                    "Please enter valid timer settings.";
+
+                return false;
+
+            }
+
+            workSeconds = work * 60;
+            restSeconds = rest * 60;
+            totalRounds = rounds;
+
+            message.textContent = "";
+
+            return true;
+
+        }
+
+
+        // Prepare Work
+
+        function prepareWork() {
+
+            phase = "work";
+
+            remainingTime = workSeconds;
+            phaseDuration = workSeconds;
+
+            status.textContent = "Work Time";
+
+            updateDisplay();
+
+        }
+
+
+        // Prepare Rest
+
+        function prepareRest() {
+
+            phase = "rest";
+
+            remainingTime = restSeconds;
+            phaseDuration = restSeconds;
+
+            status.textContent = "Rest Time";
+
+            updateDisplay();
+
+        }
+
+
+        // Stop Timer
+
+        function stopTimer() {
+
+            clearInterval(timer);
+
+            timer = null;
+
+            running = false;
+
+        }
+
+
+        // Save Completed Session
+
+        function saveSession() {
+
+            const history = loadHistory();
+
+            history.unshift({
+
+                label: sessionLabel.value.trim() ||
+                    "Interval Session",
+
+                mode: "interval",
+
+                result: totalRounds + " rounds completed",
+
+                date: new Date().toLocaleString(),
+
+                work: workInput.value,
+
+                rest: restInput.value
+
+            });
+
+            saveHistory(history);
+
+        }
+
+
+        // Display Session History
+
+        function showHistory() {
+
+            const history = loadHistory();
+
+            sessionHistory.innerHTML = "";
+
+            const intervalSessions = history.filter(
+                item => item.mode === "interval"
+            );
+
+            if (intervalSessions.length === 0) {
+
+                sessionHistory.innerHTML =
+                    "<li>No completed sessions yet.</li>";
+
+                return;
+
+            }
+
+            intervalSessions.forEach(session => {
+
+                const li = document.createElement("li");
+
+                const title = document.createElement("strong");
+
+                title.textContent = session.label;
+
+                const details = document.createElement("p");
+
+                details.textContent =
+                    session.result +
+                    " | Work: " + session.work + " min" +
+                    " | Rest: " + session.rest + " min" +
+                    " | Date: " + session.date;
+
+                li.appendChild(title);
+                li.appendChild(details);
+
+                sessionHistory.appendChild(li);
+
+            });
+
+        }
+
+
+        // Timer Tick
+
+        function tick() {
+
+            if (!running) return;
+
+            remainingTime = Math.max(
+                0,
+                Math.ceil((endTime - Date.now()) / 1000)
+            );
+
+            updateDisplay();
+
+            if (remainingTime <= 0) {
+
+                if (phase === "work") {
+
+                    if (currentRound >= totalRounds) {
+
+                        stopTimer();
+
+                        completed = true;
+
+                        status.textContent = "Completed!";
+
+                        message.textContent =
+                            "All rounds completed. Great work!";
+
+                        progressBar.style.width = "100%";
+
+                        saveSession();
+
+                        showHistory();
+
+                        return;
+
+                    }
+
+                    prepareRest();
+
+                    message.textContent =
+                        "Work completed! Time to rest.";
+
+                } else {
+
+                    currentRound++;
+
+                    prepareWork();
+
+                    message.textContent =
+                        "Rest completed! Start working.";
+
+                }
+
+                endTime = Date.now() + remainingTime * 1000;
+
+            }
+
+        }
+
+
+        // Start Interval
+
+        function startInterval() {
+
+            if (running) return;
+
+            if (completed) {
+
+                message.textContent =
+                    "Click Reset to start a new session.";
+
+                return;
+
+            }
+
+            if (currentRound === 0) {
+
+                if (!loadSettings()) return;
+
+                saveIntervalSettings();
+
+                currentRound = 1;
+
+                prepareWork();
+
+            }
+
+            if (remainingTime <= 0) return;
+
+            message.textContent = "";
+
+            running = true;
+
+            endTime = Date.now() + remainingTime * 1000;
+
+            timer = setInterval(tick, 200);
+
+            tick();
+
+        }
+
+
+        // Start Button
+
+        startBtn.addEventListener("click", startInterval);
+
+
+        // Pause Button
+
+        pauseBtn.addEventListener("click", function () {
+
+            if (!running) return;
+
+            tick();
+
+            if (running) {
+
+                stopTimer();
+
+                message.textContent = "Timer Paused.";
+
+            }
+
+        });
+
+
+        // Reset Button
+
+        resetBtn.addEventListener("click", function () {
+
+            stopTimer();
+
+            if (!loadSettings()) return;
+
+            saveIntervalSettings();
+
+            currentRound = 0;
+
+            completed = false;
+
+            prepareWork();
+
+            status.textContent = "Ready to Start";
+
+            message.textContent = "";
+
+            progressBar.style.width = "0%";
+
+        });
+
+
+        // Input Changes
+
+        [workInput, restInput, roundsInput].forEach(input => {
+
+            input.addEventListener("change", function () {
+
+                if (!running) {
+
+                    resetBtn.click();
+
+                }
+
+            });
+
+        });
+
+
+        // Projector Mode
+
+        projectorBtn.addEventListener("click", function () {
+
+            document.body.classList.toggle("projector-mode");
+
+            const active =
+                document.body.classList.contains("projector-mode");
+
+            projectorBtn.textContent = active
+                ? "Exit Projector Mode"
+                : "Projector Mode";
+
+        });
+
+
+        // Clear History
+
+        clearHistoryBtn.addEventListener("click", function () {
+
+            if (!confirm("Clear all interval session history?")) return;
+
+            const history = loadHistory();
+
+            const remaining = history.filter(
+                item => item.mode !== "interval"
+            );
+
+            saveHistory(remaining);
+
+            showHistory();
+
+            message.textContent = "Interval history cleared.";
+
+        });
+
+
+        // Keyboard Shortcuts
+
+        document.addEventListener("keydown", function(event) {
+
+            if (event.repeat) return;
+
+            if (
+                event.target.tagName === "INPUT" ||
+                event.target.tagName === "TEXTAREA" ||
+                event.target.isContentEditable
+            ) {
+                return;
+            }
+
+            // Space: Start / Pause
+
+            if (event.code === "Space") {
+
+                event.preventDefault();
+
+                if (running) {
+                    pauseBtn.click();
+                } else {
+                    startBtn.click();
+                }
+
+            }
+
+            // R: Reset
+
+            if (event.code === "KeyR") {
+
+                event.preventDefault();
+
+                resetBtn.click();
+
+            }
+
+            // P: Projector Mode
+
+            if (event.code === "KeyP") {
+
+                event.preventDefault();
+
+                projectorBtn.click();
+
+            }
+
+        });
+
+
+        // Initial Load
+
+        loadSettings();
+
+        prepareWork();
+
+        status.textContent = "Ready to Start";
+
+        currentRound = 0;
+
+        updateDisplay();
+
+        showHistory();
+
+    </script>
+
+</body>
+</html>

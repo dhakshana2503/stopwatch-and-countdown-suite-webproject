@@ -1,0 +1,814 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Stopwatch | Timer Suite</title>
+
+    <!-- CSS Connections -->
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+
+    <style>
+        .stopwatch-section {
+            max-width: 700px;
+            margin: 60px auto;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .timer-display {
+            font-size: 65px;
+            font-weight: bold;
+            margin: 35px 0;
+            color: #2563eb;
+        }
+
+        .timer-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .timer-buttons button,
+        .feature-button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .timer-buttons button:hover,
+        .feature-button:hover {
+            background: #1d4ed8;
+        }
+
+        .lap-list {
+            margin-top: 35px;
+            text-align: left;
+        }
+
+        .lap-list li {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .session-label-field {
+            margin: 20px 0;
+        }
+
+        .session-label-field input {
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            width: 80%;
+            max-width: 350px;
+        }
+
+        .feature-panel {
+            max-width: 700px;
+            margin: 30px auto;
+            padding: 25px;
+        }
+
+        .feature-panel-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .session-history li {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .feature-status {
+            color: #2563eb;
+        }
+
+        /* Projector Mode */
+
+        body.projector-mode .stopwatch-section {
+            max-width: 100%;
+            min-height: 75vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        body.projector-mode .timer-display {
+            font-size: clamp(80px, 15vw, 180px);
+            color: #2563eb;
+        }
+
+        body.projector-mode .stopwatch-section h1,
+        body.projector-mode .stopwatch-section p {
+            font-size: 22px;
+        }
+
+        body.projector-mode .header,
+        body.projector-mode footer,
+        body.projector-mode .feature-panel {
+            display: none;
+        }
+
+        body.projector-mode {
+            background: #f8fafc;
+        }
+
+        @media (max-width: 600px) {
+            .timer-display {
+                font-size: 45px;
+            }
+
+            .feature-panel-heading {
+                flex-direction: column;
+            }
+        }
+    </style>
+
+</head>
+
+<body data-page="stopwatch">
+
+    <!-- Header -->
+
+    <header class="header">
+
+        <a href="../index.html" class="logo">
+            ⏱ Timer Suite
+        </a>
+
+        <nav class="navigation">
+            <a href="../index.html" class="nav-link">Home</a>
+            <a href="stopwatch.html" class="nav-link active">Stopwatch</a>
+            <a href="countdown.html" class="nav-link">Countdown</a>
+            <a href="interval.html" class="nav-link">Interval</a>
+        </nav>
+
+    </header>
+
+
+    <!-- Stopwatch Section -->
+
+    <main class="container">
+
+        <section class="stopwatch-section">
+
+            <h1>Stopwatch</h1>
+
+            <p>Measure elapsed time and record your laps.</p>
+
+            <!-- Session Label -->
+
+            <div class="session-label-field">
+
+                <label for="sessionLabel">
+                    Session Label
+                </label>
+
+                <br><br>
+
+                <input
+                    id="sessionLabel"
+                    type="text"
+                    maxlength="60"
+                    placeholder="e.g. Morning Practice">
+
+            </div>
+
+
+            <!-- Timer Display -->
+
+            <div class="timer-display" id="display">
+                00:00.00
+            </div>
+
+
+            <!-- Timer Controls -->
+
+            <div class="timer-buttons">
+
+                <button id="startBtn">
+                    Start
+                </button>
+
+                <button id="lapBtn" disabled>
+                    Lap
+                </button>
+
+                <button id="resetBtn">
+                    Reset
+                </button>
+
+                <button id="projectorBtn">
+                    Projector Mode
+                </button>
+
+            </div>
+
+
+            <!-- Lap Records -->
+
+            <div class="lap-list">
+
+                <h2>Lap Records</h2>
+
+                <ol id="lapList">
+                    <li>No laps recorded yet.</li>
+                </ol>
+
+                <button
+                    id="exportLapsBtn"
+                    class="feature-button"
+                    disabled>
+
+                    Export Laps as CSV
+
+                </button>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- Session History -->
+
+    <section class="feature-panel">
+
+        <div class="feature-panel-heading">
+
+            <h2>Session History</h2>
+
+            <button
+                id="clearHistoryBtn"
+                class="feature-button">
+
+                Clear History
+
+            </button>
+
+        </div>
+
+        <p id="featureStatus" class="feature-status"
+           aria-live="polite"></p>
+
+        <ol id="sessionHistory">
+            <li>No completed sessions yet.</li>
+        </ol>
+
+    </section>
+
+
+    <!-- Footer -->
+
+    <footer>
+        <p style="text-align:center;">
+            © 2026 Stopwatch and Countdown Suite
+        </p>
+    </footer>
+
+
+    <!-- Storage JavaScript -->
+
+    <script src="../js/storage.js"></script>
+
+
+    <!-- Stopwatch JavaScript -->
+
+    <script>
+
+        // Get HTML Elements
+
+        const display =
+            document.getElementById("display");
+
+        const startBtn =
+            document.getElementById("startBtn");
+
+        const lapBtn =
+            document.getElementById("lapBtn");
+
+        const resetBtn =
+            document.getElementById("resetBtn");
+
+        const lapList =
+            document.getElementById("lapList");
+
+        const exportLapsBtn =
+            document.getElementById("exportLapsBtn");
+
+        const sessionLabel =
+            document.getElementById("sessionLabel");
+
+        const sessionHistory =
+            document.getElementById("sessionHistory");
+
+        const clearHistoryBtn =
+            document.getElementById("clearHistoryBtn");
+
+        const featureStatus =
+            document.getElementById("featureStatus");
+
+        const projectorBtn =
+            document.getElementById("projectorBtn");
+
+
+        // Timer Variables
+
+        let startTime = 0;
+
+        let elapsedTime = 0;
+
+        let animationId = null;
+
+        let running = false;
+
+        let lapCount = 0;
+
+        const lapRecords = [];
+
+
+        // Format Time
+
+        function formatTime(time) {
+
+            const minutes =
+                Math.floor(time / 60000);
+
+            const seconds =
+                Math.floor((time % 60000) / 1000);
+
+            const centiseconds =
+                Math.floor((time % 1000) / 10);
+
+            return (
+                String(minutes).padStart(2, "0") + ":" +
+                String(seconds).padStart(2, "0") + "." +
+                String(centiseconds).padStart(2, "0")
+            );
+
+        }
+
+
+        // Get Current Time
+
+        function getCurrentTime() {
+
+            return elapsedTime +
+                (running
+                    ? performance.now() - startTime
+                    : 0);
+
+        }
+
+
+        // Update Timer Display
+
+        function updateDisplay() {
+
+            display.textContent =
+                formatTime(getCurrentTime());
+
+            if (running) {
+
+                animationId =
+                    requestAnimationFrame(updateDisplay);
+
+            }
+
+        }
+
+
+        // Start, Pause and Resume
+
+        startBtn.addEventListener("click", function () {
+
+            if (!running) {
+
+                startTime = performance.now();
+
+                running = true;
+
+                startBtn.textContent = "Pause";
+
+                lapBtn.disabled = false;
+
+                cancelAnimationFrame(animationId);
+
+                animationId =
+                    requestAnimationFrame(updateDisplay);
+
+            } else {
+
+                elapsedTime +=
+                    performance.now() - startTime;
+
+                running = false;
+
+                cancelAnimationFrame(animationId);
+
+                startBtn.textContent = "Resume";
+
+                updateDisplay();
+
+            }
+
+        });
+
+
+        // Record Lap
+
+        lapBtn.addEventListener("click", function () {
+
+            if (!running) return;
+
+            const currentTime = getCurrentTime();
+
+            const previousTotal = lapRecords.length
+                ? lapRecords[lapRecords.length - 1].total
+                : 0;
+
+            const lapTime =
+                currentTime - previousTotal;
+
+            lapCount++;
+
+            const lap = {
+
+                n: lapCount,
+
+                lap: lapTime,
+
+                total: currentTime
+
+            };
+
+            lapRecords.push(lap);
+
+            lapList.innerHTML = "";
+
+            lapRecords.slice().reverse().forEach(record => {
+
+                const li = document.createElement("li");
+
+                li.textContent =
+                    "Lap " + record.n +
+                    " - " + formatTime(record.lap) +
+                    " (Total: " +
+                    formatTime(record.total) + ")";
+
+                lapList.appendChild(li);
+
+            });
+
+            exportLapsBtn.disabled = false;
+
+        });
+
+
+        // Export Lap Records as CSV
+
+        exportLapsBtn.addEventListener("click", function () {
+
+            if (lapRecords.length === 0) return;
+
+            let csv =
+                "Lap Number,Lap Time,Total Time\n";
+
+            lapRecords.forEach(record => {
+
+                csv +=
+                    record.n + "," +
+                    formatTime(record.lap) + "," +
+                    formatTime(record.total) + "\n";
+
+            });
+
+            const blob = new Blob(
+                [csv],
+                { type: "text/csv;charset=utf-8;" }
+            );
+
+            const url =
+                URL.createObjectURL(blob);
+
+            const link =
+                document.createElement("a");
+
+            link.href = url;
+
+            link.download = "stopwatch-laps.csv";
+
+            document.body.appendChild(link);
+
+            link.click();
+
+            document.body.removeChild(link);
+
+            URL.revokeObjectURL(url);
+
+        });
+
+
+        // Get All Session History
+
+        function getHistory() {
+
+            try {
+
+                const history =
+                    JSON.parse(
+                        localStorage.getItem("stopwatchHistory")
+                    );
+
+                return Array.isArray(history) ? history : [];
+
+            } catch (error) {
+
+                console.error(
+                    "Unable to load history:",
+                    error
+                );
+
+                return [];
+
+            }
+
+        }
+
+
+        // Get Stopwatch History Only
+
+        function getStopwatchHistory() {
+
+            return getHistory().filter(session =>
+                session.mode === "stopwatch" ||
+                session.mode === undefined
+            );
+
+        }
+
+
+        // Save Completed Session
+
+        function saveSession(result) {
+
+            const history = getHistory();
+
+            history.unshift({
+
+                mode: "stopwatch",
+
+                label:
+                    sessionLabel.value.trim() ||
+                    "Untitled Session",
+
+                result: result,
+
+                date: new Date().toLocaleString(),
+
+                laps: lapRecords.length
+
+            });
+
+            try {
+
+                localStorage.setItem(
+                    "stopwatchHistory",
+                    JSON.stringify(history)
+                );
+
+                showHistory();
+
+            } catch (error) {
+
+                console.error(
+                    "Unable to save session:",
+                    error
+                );
+
+                featureStatus.textContent =
+                    "Unable to save session history.";
+
+            }
+
+        }
+
+
+        // Display Session History
+
+        function showHistory() {
+
+            const history = getStopwatchHistory();
+
+            sessionHistory.innerHTML = "";
+
+            if (history.length === 0) {
+
+                sessionHistory.innerHTML =
+                    "<li>No completed sessions yet.</li>";
+
+                return;
+
+            }
+
+            history.forEach(session => {
+
+                const li =
+                    document.createElement("li");
+
+                const title =
+                    document.createElement("strong");
+
+                title.textContent = session.label;
+
+                const details =
+                    document.createElement("p");
+
+                details.textContent =
+                    "Result: " + session.result +
+                    " | Laps: " + session.laps +
+                    " | Date: " + session.date;
+
+                li.appendChild(title);
+
+                li.appendChild(details);
+
+                sessionHistory.appendChild(li);
+
+            });
+
+        }
+
+
+        // Clear Stopwatch History Only
+
+        clearHistoryBtn.addEventListener("click", function () {
+
+            if (confirm("Clear stopwatch session history?")) {
+
+                const remainingHistory =
+                    getHistory().filter(session =>
+                        session.mode !== "stopwatch" &&
+                        session.mode !== undefined
+                    );
+
+                try {
+
+                    localStorage.setItem(
+                        "stopwatchHistory",
+                        JSON.stringify(remainingHistory)
+                    );
+
+                    showHistory();
+
+                    featureStatus.textContent =
+                        "Stopwatch history cleared.";
+
+                } catch (error) {
+
+                    featureStatus.textContent =
+                        "Unable to clear history.";
+
+                }
+
+            }
+
+        });
+
+
+        // Reset Stopwatch
+
+        resetBtn.addEventListener("click", function () {
+
+            const finalTime = getCurrentTime();
+
+            if (finalTime > 0) {
+
+                saveSession(formatTime(finalTime));
+
+                featureStatus.textContent =
+                    "Session saved successfully.";
+
+            }
+
+            running = false;
+
+            cancelAnimationFrame(animationId);
+
+            elapsedTime = 0;
+
+            startTime = 0;
+
+            lapCount = 0;
+
+            lapRecords.length = 0;
+
+            display.textContent = "00:00.00";
+
+            startBtn.textContent = "Start";
+
+            lapBtn.disabled = true;
+
+            exportLapsBtn.disabled = true;
+
+            lapList.innerHTML =
+                "<li>No laps recorded yet.</li>";
+
+        });
+
+
+        // Projector Mode
+
+        projectorBtn.addEventListener("click", function () {
+
+            document.body.classList.toggle("projector-mode");
+
+            const active =
+                document.body.classList.contains("projector-mode");
+
+            projectorBtn.textContent = active
+                ? "Exit Projector Mode"
+                : "Projector Mode";
+
+        });
+
+
+        // Keyboard Shortcuts
+
+        document.addEventListener("keydown", function (event) {
+
+            if (event.repeat) return;
+
+            if (
+                event.target.tagName === "INPUT" ||
+                event.target.tagName === "TEXTAREA" ||
+                event.target.isContentEditable
+            ) {
+                return;
+            }
+
+            // Space = Start / Pause / Resume
+
+            if (event.code === "Space") {
+
+                event.preventDefault();
+
+                startBtn.click();
+
+            }
+
+            // L = Record Lap
+
+            if (event.key.toLowerCase() === "l") {
+
+                if (running) {
+                    lapBtn.click();
+                }
+
+            }
+
+            // R = Reset
+
+            if (event.key.toLowerCase() === "r") {
+
+                resetBtn.click();
+
+            }
+
+            // P = Projector Mode
+
+            if (event.key.toLowerCase() === "p") {
+
+                projectorBtn.click();
+
+            }
+
+        });
+
+
+        // Load Previous History
+
+        showHistory();
+
+    </script>
+
+</body>
+
+</html>

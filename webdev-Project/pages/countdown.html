@@ -1,0 +1,964 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Countdown | Timer Suite</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+
+    <style>
+        .countdown-section {
+            max-width: 700px;
+            margin: 60px auto;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .countdown-display {
+            font-size: 65px;
+            font-weight: bold;
+            color: #2563eb;
+            margin: 35px 0;
+        }
+
+        .time-inputs,
+        .presets,
+        .countdown-buttons,
+        .custom-preset-form {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .time-inputs input,
+        .custom-preset-form input {
+            width: 100px;
+            padding: 12px;
+            font-size: 16px;
+            text-align: center;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+
+        .custom-preset-form input[type="text"] {
+            width: 180px;
+        }
+
+        .countdown-buttons button,
+        .presets button,
+        .custom-preset-form button,
+        .feature-button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 12px;
+            background: #e5e7eb;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 25px 0;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 100%;
+            background: #2563eb;
+            transition: width 0.2s;
+        }
+
+        .custom-presets,
+        .feature-panel {
+            max-width: 700px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .custom-preset-item {
+            display: inline-flex;
+            gap: 8px;
+            align-items: center;
+            margin: 5px;
+        }
+
+        .delete-preset {
+            background: #dc2626 !important;
+            padding: 8px !important;
+        }
+
+        .feature-panel li {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        body.projector-mode .header,
+        body.projector-mode footer,
+        body.projector-mode .feature-panel,
+        body.projector-mode .custom-presets {
+            display: none;
+        }
+
+        body.projector-mode .countdown-section {
+            max-width: 100%;
+            min-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        body.projector-mode .countdown-display {
+            font-size: clamp(80px, 15vw, 180px);
+        }
+
+        @media(max-width:600px) {
+            .countdown-display {
+                font-size: 42px;
+            }
+        }
+    </style>
+</head>
+
+<body data-page="countdown">
+
+    <!-- Header -->
+    <header class="header">
+
+        <a href="../index.html" class="logo">
+            ⏱ Timer Suite
+        </a>
+
+        <nav class="navigation">
+            <a href="../index.html" class="nav-link">Home</a>
+            <a href="stopwatch.html" class="nav-link">Stopwatch</a>
+            <a href="countdown.html" class="nav-link active">Countdown</a>
+            <a href="interval.html" class="nav-link">Interval</a>
+        </nav>
+
+    </header>
+
+    <!-- Countdown -->
+    <main class="container">
+
+        <section class="countdown-section">
+
+            <h1>Countdown Timer</h1>
+
+            <p>Set your time and start the countdown.</p>
+
+            <label for="sessionLabel">Session Label</label>
+            <br><br>
+
+            <input type="text" id="sessionLabel"
+                maxlength="60" placeholder="Enter session name">
+
+            <!-- Time Inputs -->
+            <div class="time-inputs">
+
+                <input type="number" id="hours"
+                    placeholder="Hours" min="0" max="99" value="0">
+
+                <input type="number" id="minutes"
+                    placeholder="Minutes" min="0" max="59" value="1">
+
+                <input type="number" id="seconds"
+                    placeholder="Seconds" min="0" max="59" value="0">
+
+            </div>
+
+            <!-- Default Presets -->
+            <h3>Quick Presets</h3>
+
+            <div class="presets">
+
+                <button type="button" data-time="60">1 Min</button>
+                <button type="button" data-time="180">3 Min</button>
+                <button type="button" data-time="300">5 Min</button>
+                <button type="button" data-time="600">10 Min</button>
+                <button type="button" data-time="1500">25 Min</button>
+
+            </div>
+
+            <!-- Custom Presets -->
+            <h3>Custom Named Presets</h3>
+
+            <div class="custom-preset-form">
+
+                <input type="text" id="presetName"
+                    placeholder="Preset name">
+
+                <button type="button" id="savePresetBtn">
+                    Save Preset
+                </button>
+
+            </div>
+
+            <div id="customPresets" class="custom-presets"></div>
+
+            <!-- Display -->
+            <div class="countdown-display" id="countdownDisplay">
+                00:01:00
+            </div>
+
+            <!-- Progress -->
+            <div class="progress-track">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+
+            <!-- Controls -->
+            <div class="countdown-buttons">
+
+                <button type="button" id="startBtn">Start</button>
+
+                <button type="button" id="pauseBtn">Pause</button>
+
+                <button type="button" id="resetBtn">Reset</button>
+
+                <button type="button" id="projectorBtn">
+                    Projector Mode
+                </button>
+
+            </div>
+
+            <p id="message" aria-live="polite"></p>
+
+        </section>
+
+    </main>
+
+    <!-- Session History -->
+    <section class="feature-panel">
+
+        <h2>Countdown Session History</h2>
+
+        <button type="button" id="clearHistoryBtn"
+            class="feature-button">
+            Clear History
+        </button>
+
+        <ol id="sessionHistory">
+            <li>No completed sessions yet.</li>
+        </ol>
+
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p style="text-align:center;">
+            © 2026 Stopwatch and Countdown Suite
+        </p>
+    </footer>
+
+    <!-- Storage JavaScript -->
+    <script src="../js/storage.js"></script>
+
+    <!-- Countdown JavaScript -->
+    <script>
+
+        // HTML Elements
+
+        const hoursInput = document.getElementById("hours");
+        const minutesInput = document.getElementById("minutes");
+        const secondsInput = document.getElementById("seconds");
+
+        const display = document.getElementById("countdownDisplay");
+        const progressBar = document.getElementById("progressBar");
+        const message = document.getElementById("message");
+
+        const startBtn = document.getElementById("startBtn");
+        const pauseBtn = document.getElementById("pauseBtn");
+        const resetBtn = document.getElementById("resetBtn");
+
+        const presetName = document.getElementById("presetName");
+        const savePresetBtn = document.getElementById("savePresetBtn");
+        const customPresets = document.getElementById("customPresets");
+
+        const sessionLabel = document.getElementById("sessionLabel");
+        const sessionHistory = document.getElementById("sessionHistory");
+        const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+        const projectorBtn = document.getElementById("projectorBtn");
+
+
+        // Timer Variables
+
+        let remainingTime = 60;
+        let totalTime = 60;
+        let endTime = 0;
+        let timer = null;
+        let running = false;
+        let audioContext = null;
+        let completed = false;
+
+
+        // Safe localStorage functions
+
+        function loadData(key, fallback) {
+
+            try {
+                const data = localStorage.getItem(key);
+                return data ? JSON.parse(data) : fallback;
+            } catch (error) {
+                return fallback;
+            }
+
+        }
+
+        function saveData(key, value) {
+
+            localStorage.setItem(key, JSON.stringify(value));
+
+        }
+
+
+        // Format Time
+
+        function formatTime(seconds) {
+
+            seconds = Math.max(0, Math.floor(seconds));
+
+            const h = Math.floor(seconds / 3600);
+            const m = Math.floor((seconds % 3600) / 60);
+            const s = seconds % 60;
+
+            return [h, m, s]
+                .map(value => String(value).padStart(2, "0"))
+                .join(":");
+
+        }
+
+
+        // Get Input Time
+
+        function getInputTime() {
+
+    const h = Number(hoursInput.value || 0);
+    const m = Number(minutesInput.value || 0);
+    const s = Number(secondsInput.value || 0);
+
+    if (
+        !Number.isInteger(h) ||
+        !Number.isInteger(m) ||
+        !Number.isInteger(s) ||
+        h < 0 || h > 99 ||
+        m < 0 || m > 59 ||
+        s < 0 || s > 59
+    ) {
+        return -1;
+    }
+
+    return (h * 3600) + (m * 60) + s;
+}
+
+
+        // Update Display
+
+        function updateDisplay() {
+
+            display.textContent = formatTime(remainingTime);
+
+            const percentage = totalTime > 0
+                ? (remainingTime / totalTime) * 100
+                : 0;
+
+            progressBar.style.width = percentage + "%";
+
+        }
+
+
+        // Stop Timer
+
+        function stopTimer() {
+
+            clearInterval(timer);
+            timer = null;
+            running = false;
+
+        }
+
+
+        // Save Countdown Settings
+
+        function saveSettings() {
+
+            saveData("countdownSettings", {
+                hours: hoursInput.value,
+                minutes: minutesInput.value,
+                seconds: secondsInput.value
+            });
+
+        }
+
+
+        // Save Completed Session
+
+        function saveSession() {
+
+            const history = loadData("stopwatchHistory", []);
+
+            history.unshift({
+
+                label: sessionLabel.value.trim() ||
+                    "Countdown Session",
+
+                mode: "countdown",
+
+                result: formatTime(totalTime),
+
+                date: new Date().toLocaleString(),
+
+                laps: 0
+
+            });
+
+            saveData("stopwatchHistory", history);
+
+        }
+
+
+        // Display Countdown History
+
+        function showHistory() {
+
+            const history = loadData("stopwatchHistory", []);
+
+            sessionHistory.innerHTML = "";
+
+            const countdownSessions = history.filter(
+                item => item.mode === "countdown"
+            );
+
+            if (countdownSessions.length === 0) {
+
+                sessionHistory.innerHTML =
+                    "<li>No completed sessions yet.</li>";
+
+                return;
+
+            }
+
+            countdownSessions.forEach(session => {
+
+                const li = document.createElement("li");
+
+                const title = document.createElement("strong");
+                title.textContent = session.label;
+
+                const details = document.createElement("p");
+
+                details.textContent =
+                    "Duration: " + session.result +
+                    " | Date: " + session.date;
+
+                li.appendChild(title);
+                li.appendChild(details);
+
+                sessionHistory.appendChild(li);
+
+            });
+
+        }
+
+
+        // Play Alarm
+
+        function playAlarm() {
+
+            try {
+
+                const AudioClass =
+                    window.AudioContext ||
+                    window.webkitAudioContext;
+
+                if (!AudioClass) return;
+
+                if (!audioContext) {
+                    audioContext = new AudioClass();
+                }
+
+                audioContext.resume().then(() => {
+
+                    const oscillator =
+                        audioContext.createOscillator();
+
+                    const gain = audioContext.createGain();
+
+                    oscillator.connect(gain);
+                    gain.connect(audioContext.destination);
+
+                    oscillator.frequency.value = 800;
+                    oscillator.type = "sine";
+
+                    gain.gain.value = 0.3;
+
+                    oscillator.start();
+
+                    oscillator.stop(
+                        audioContext.currentTime + 1.5
+                    );
+
+                });
+
+            } catch (error) {
+
+                console.log("Audio is not available.");
+
+            }
+
+        }
+
+
+        // Timer Tick
+
+        function tick() {
+
+            remainingTime = Math.max(
+                0,
+                Math.ceil((endTime - Date.now()) / 1000)
+            );
+
+            updateDisplay();
+
+            if (remainingTime === 0) {
+
+                stopTimer();
+
+                completed = true;
+
+                message.textContent = "Time is up!";
+
+                saveSession();
+
+                showHistory();
+
+                playAlarm();
+
+            }
+
+        }
+
+
+        // Start Timer
+
+        startBtn.addEventListener("click", function () {
+
+            if (running) return;
+
+            if (remainingTime <= 0) {
+
+                const inputTime = getInputTime();
+
+                if (inputTime <= 0) {
+
+                    message.textContent =
+                        "Please enter a valid time.";
+
+                    return;
+
+                }
+
+                remainingTime = inputTime;
+                totalTime = inputTime;
+
+            }
+
+            if (completed) {
+                completed = false;
+            }
+
+            message.textContent = "";
+
+            running = true;
+
+            endTime = Date.now() + remainingTime * 1000;
+
+            timer = setInterval(tick, 100);
+
+            tick();
+
+        });
+
+
+        // Pause Timer
+
+        pauseBtn.addEventListener("click", function () {
+
+            if (!running) return;
+
+            tick();
+
+            if (running) {
+                stopTimer();
+            }
+
+        });
+
+
+        // Reset Timer
+
+        resetBtn.addEventListener("click", function () {
+
+            stopTimer();
+
+            const inputTime = getInputTime();
+
+            if (inputTime <= 0) {
+
+                message.textContent =
+                    "Please enter valid time values.";
+
+                return;
+
+            }
+
+            remainingTime = inputTime;
+            totalTime = inputTime;
+
+            completed = false;
+
+            message.textContent = "";
+
+            updateDisplay();
+
+            saveSettings();
+
+        });
+
+
+        // Default Presets
+
+        document.querySelectorAll(".presets button")
+            .forEach(button => {
+
+                button.addEventListener("click", function () {
+
+                    stopTimer();
+
+                    remainingTime = Number(this.dataset.time);
+                    totalTime = remainingTime;
+
+                    completed = false;
+
+                    hoursInput.value =
+                        Math.floor(remainingTime / 3600);
+
+                    minutesInput.value =
+                        Math.floor((remainingTime % 3600) / 60);
+
+                    secondsInput.value =
+                        remainingTime % 60;
+
+                    message.textContent = "";
+
+                    updateDisplay();
+
+                    saveSettings();
+
+                });
+
+            });
+
+
+        // Custom Presets
+
+        function getCustomPresets() {
+
+            return loadData("countdownCustomPresets", []);
+
+        }
+
+
+        function showCustomPresets() {
+
+            const presets = getCustomPresets();
+
+            customPresets.innerHTML = "";
+
+            presets.forEach((preset, index) => {
+
+                const container = document.createElement("div");
+
+                container.className = "custom-preset-item";
+
+                const useBtn = document.createElement("button");
+
+                useBtn.type = "button";
+
+                useBtn.textContent =
+                    preset.name + " (" + formatTime(preset.time) + ")";
+
+                useBtn.addEventListener("click", function () {
+
+                    stopTimer();
+
+                    remainingTime = preset.time;
+                    totalTime = preset.time;
+
+                    completed = false;
+
+                    hoursInput.value =
+                        Math.floor(preset.time / 3600);
+
+                    minutesInput.value =
+                        Math.floor((preset.time % 3600) / 60);
+
+                    secondsInput.value = preset.time % 60;
+
+                    message.textContent = "";
+
+                    updateDisplay();
+
+                    saveSettings();
+
+                });
+
+                const deleteBtn = document.createElement("button");
+
+                deleteBtn.type = "button";
+
+                deleteBtn.textContent = "Delete";
+
+                deleteBtn.className = "delete-preset";
+
+                deleteBtn.addEventListener("click", function () {
+
+                    const updated = getCustomPresets();
+
+                    updated.splice(index, 1);
+
+                    saveData("countdownCustomPresets", updated);
+
+                    showCustomPresets();
+
+                });
+
+                container.appendChild(useBtn);
+                container.appendChild(deleteBtn);
+
+                customPresets.appendChild(container);
+
+            });
+
+        }
+
+
+        // Save Custom Preset
+
+        savePresetBtn.addEventListener("click", function () {
+
+            const name = presetName.value.trim();
+
+            const time = getInputTime();
+
+            if (!name) {
+
+                message.textContent =
+                    "Please enter a preset name.";
+
+                return;
+
+            }
+
+            if (time <= 0) {
+
+                message.textContent =
+                    "Please enter a valid time.";
+
+                return;
+
+            }
+
+            const presets = getCustomPresets();
+
+            if (presets.some(p =>
+                p.name.toLowerCase() === name.toLowerCase()
+            )) {
+
+                message.textContent =
+                    "This preset name already exists.";
+
+                return;
+
+            }
+
+            presets.push({
+                name: name,
+                time: time
+            });
+
+            saveData("countdownCustomPresets", presets);
+
+            presetName.value = "";
+
+            message.textContent =
+                "Custom preset saved successfully!";
+
+            showCustomPresets();
+
+        });
+
+
+        // Input Changes
+
+        [hoursInput, minutesInput, secondsInput]
+            .forEach(input => {
+
+                input.addEventListener("change", function () {
+
+                    if (!running) {
+
+                        const inputTime = getInputTime();
+
+                        if (inputTime < 0) {
+
+                            message.textContent =
+                                "Please enter valid time values.";
+
+                            return;
+
+                        }
+
+                        remainingTime = inputTime;
+                        totalTime = inputTime;
+
+                        completed = false;
+
+                        message.textContent = "";
+
+                        updateDisplay();
+
+                        saveSettings();
+
+                    }
+
+                });
+
+            });
+
+
+        // Clear History
+
+        clearHistoryBtn.addEventListener("click", function () {
+
+            if (!confirm("Clear all countdown session history?")) return;
+
+            const history = loadData("stopwatchHistory", []);
+
+            const remaining = history.filter(
+                item => item.mode !== "countdown"
+            );
+
+            saveData("stopwatchHistory", remaining);
+
+            showHistory();
+
+            message.textContent =
+                "Countdown history cleared.";
+
+        });
+
+
+        // Projector Mode
+
+        projectorBtn.addEventListener("click", function () {
+
+            document.body.classList.toggle("projector-mode");
+
+            const active =
+                document.body.classList.contains("projector-mode");
+
+            projectorBtn.textContent = active
+                ? "Exit Projector Mode"
+                : "Projector Mode";
+
+        });
+
+
+        // Keyboard Shortcuts
+
+        document.addEventListener("keydown", function (event) {
+
+            if (event.repeat) return;
+
+            if (
+                event.target.tagName === "INPUT" ||
+                event.target.tagName === "TEXTAREA" ||
+                event.target.isContentEditable
+            ) {
+                return;
+            }
+
+            if (event.code === "Space") {
+
+                event.preventDefault();
+
+                if (running) {
+                    pauseBtn.click();
+                } else {
+                    startBtn.click();
+                }
+
+            }
+
+            if (event.key.toLowerCase() === "r") {
+
+                resetBtn.click();
+
+            }
+
+            if (event.key.toLowerCase() === "p") {
+
+                projectorBtn.click();
+
+            }
+
+        });
+
+
+        // Initial Load
+
+        const savedSettings =
+            TimerStorage.load("countdownSettings");
+
+        if (savedSettings) {
+
+            hoursInput.value = savedSettings.hours ?? 0;
+            minutesInput.value = savedSettings.minutes ?? 1;
+            secondsInput.value = savedSettings.seconds ?? 0;
+
+        }
+
+        remainingTime = getInputTime();
+
+        if (remainingTime < 0) {
+            remainingTime = 60;
+        }
+
+        totalTime = remainingTime;
+
+        updateDisplay();
+
+        showCustomPresets();
+
+        showHistory();
+
+    </script>
+
+</body>
+</html>
